@@ -211,14 +211,14 @@ impl KvacPLBLS12 {
         let a2 = R.mul(&r_x);
         let a_v = G1::generator().mul(&r_v);
         let mut ai = vec![];
-        for i in 0..(s_size-1) {
+        for i in 0..s_size {
             let a = Yi.get(i).expect("Yi missing").mul(&r_v);
             ai.push(a);
         }
 
         let mut hash_input_points = vec![*V,*C,*X,*R, a1, a2, a_v, *tau];
         hash_input_points.append(&mut ai);
-        let mut Yj = (&Yi[0..s_size]).to_vec();
+        let mut Yj = (&Yi[0..(s_size + 1)]).to_vec();
         hash_input_points.append(&mut Yj);
 
         let c = KvacPLBLS12::hash_to_fr(&hash_input_points, &S);
@@ -241,16 +241,16 @@ impl KvacPLBLS12 {
         let s_size = S.len();
 
         let mut a_i = vec![];
-        for i in 0..(s_size-1) {
+        for i in 0..s_size {
             let svYj = Yj.get(i).expect("missing Yj").mul(&pok.s_v);
-            let cYjplus1 = Yj.get(&i+1).expect("missing Yj+1").mul(&pok.c);
+            let cYjplus1 = Yj.get(i + 1).expect("missing Yj+1").mul(&pok.c);
             let aj = svYj.sub(cYjplus1);
             a_i.push(aj);
         }
 
         let mut hash_input_points = vec![*V,*C,*X,*R, a1, a2, a_v, *tau];
         hash_input_points.append(&mut a_i);
-        let mut Yj_s_slice = (&Yj[0..s_size]).to_vec();
+        let mut Yj_s_slice = (&Yj[0..(s_size + 1)]).to_vec();
         hash_input_points.append(&mut Yj_s_slice);
 
         let c_verifier = KvacPLBLS12::hash_to_fr(&hash_input_points, &S);
