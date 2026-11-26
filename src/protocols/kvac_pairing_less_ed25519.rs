@@ -199,13 +199,14 @@ impl KvacPLEd25519 {
 
         let a1 = C.mul(&r_x);
         let a2 = R.mul(&r_x);
+        let a_v = G::generator().mul(&r_v);
         let mut ai = vec![];
         for i in 0..(s_size-1) {
             let a = Yi.get(i).expect("Yi missing").mul(&r_v);
             ai.push(a);
         }
 
-        let mut hash_input_points = vec![*V,*C,*X,*R, a1, a2, *tau];
+        let mut hash_input_points = vec![*V,*C,*X,*R, a1, a2, a_v, *tau];
         hash_input_points.append(&mut ai);
         let mut Yj = (&Yi[0..s_size]).to_vec();
         hash_input_points.append(&mut Yj);
@@ -225,6 +226,7 @@ impl KvacPLEd25519 {
     pub fn pok_verify(pok: &PoK, V: &G, C: &G, R: &G, X: &G, Yj: &[G], S: &[ScalarField], tau: &G) -> bool {
         let a1 = C.mul(&pok.s_x).sub(&tau.mul(&pok.c));
         let a2 = R.mul(&pok.s_x).sub(&X.mul(&pok.c));
+        let a_v = G::generator().mul(&pok.s_v).sub(&V.mul(&pok.c));
 
         let s_size = S.len();
 
@@ -236,7 +238,7 @@ impl KvacPLEd25519 {
             a_i.push(aj);
         }
 
-        let mut hash_input_points = vec![*V,*C,*X,*R, a1, a2, *tau];
+        let mut hash_input_points = vec![*V,*C,*X,*R, a1, a2, a_v, *tau];
         hash_input_points.append(&mut a_i);
         let mut Yj_s_slice = (&Yj[0..s_size]).to_vec();
         hash_input_points.append(&mut Yj_s_slice);
